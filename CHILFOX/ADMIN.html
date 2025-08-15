@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin | Chill Fox</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; max-width: 800px; margin: auto; background: #fdf2e9; }
+    h1 { color: #f97316; }
+    .hidden { display: none; }
+    input, textarea { width: 100%; margin-bottom: 0.5rem; padding: 0.5rem; }
+    button { background: #f97316; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h1>Admin Login</h1>
+    <input type="password" id="password" placeholder="Κωδικός" />
+    <button onclick="checkLogin()">Είσοδος</button>
+  </div>
+
+  <div id="admin" class="hidden">
+    <h1>Chill Fox Admin Panel</h1>
+
+    <h2>📊 Emoji Ανά Ημέρα</h2>
+    <canvas id="emojiChart" width="600" height="300"></canvas>
+
+    <h2>✅ Completed Challenges</h2>
+    <div id="challengeCounts"></div>
+
+    <h2>💬 Feedbacks</h2>
+    <div id="feedbackList"></div>
+
+    <h2>✏️ Διαχείριση Περιεχομένου</h2>
+    <input id="quoteInput" placeholder="Quote" />
+    <input id="challengeInput" placeholder="Challenge" />
+    <textarea id="q1" placeholder="Mood Ερώτηση 1"></textarea>
+    <textarea id="q2" placeholder="Mood Ερώτηση 2"></textarea>
+    <textarea id="q3" placeholder="Mood Ερώτηση 3"></textarea>
+    <button onclick="saveContent()">Αποθήκευση Περιεχομένου</button>
+  </div>
+
+  <script>
+    const PASS = "Kostaskaiaek7!";
+    function checkLogin() {
+      const val = document.getElementById("password").value;
+      if (val === PASS) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("admin").style.display = "block";
+        loadAll();
+      } else {
+        alert("Λάθος κωδικός");
+      }
+    }
+
+    function loadAll() {
+      const moods = JSON.parse(localStorage.getItem("moods") || "{}");
+      const challenges = JSON.parse(localStorage.getItem("challenges") || "{}");
+      const feedbacks = JSON.parse(localStorage.getItem("feedback") || "{}");
+
+      // Feedbacks
+      const fbDiv = document.getElementById("feedbackList");
+      fbDiv.innerHTML = "";
+      for (let day in feedbacks) {
+        fbDiv.innerHTML += `<b>${day}</b><ul>${feedbacks[day].map(f => `<li>${f}</li>`).join("")}</ul>`;
+      }
+
+      // Challenge counts
+      const ccDiv = document.getElementById("challengeCounts");
+      ccDiv.innerHTML = Object.keys(challenges).map(d => `<p><b>${d}:</b> ${challenges[d]}</p>`).join("");
+
+      // Emoji Chart
+      const labels = Object.keys(moods);
+      const emojis = ["😃","🙂","😐","😞","😫"];
+      const datasets = emojis.map(e => ({
+        label: e,
+        data: labels.map(day => moods[day]?.[e] || 0),
+      }));
+
+      new Chart(document.getElementById("emojiChart"), {
+        type: "line",
+        data: { labels, datasets },
+        options: { responsive: true }
+      });
+
+      // Load editable fields if previously saved
+      document.getElementById("quoteInput").value = localStorage.getItem("quote") || "";
+      document.getElementById("challengeInput").value = localStorage.getItem("challenge") || "";
+      document.getElementById("q1").value = localStorage.getItem("q1") || "";
+      document.getElementById("q2").value = localStorage.getItem("q2") || "";
+      document.getElementById("q3").value = localStorage.getItem("q3") || "";
+    }
+
+    function saveContent() {
+      localStorage.setItem("quote", document.getElementById("quoteInput").value);
+      localStorage.setItem("challenge", document.getElementById("challengeInput").value);
+      localStorage.setItem("q1", document.getElementById("q1").value);
+      localStorage.setItem("q2", document.getElementById("q2").value);
+      localStorage.setItem("q3", document.getElementById("q3").value);
+      alert("Αποθηκεύτηκαν!");
+    }
+  </script>
+</body>
+</html>
